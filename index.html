@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Note Reading">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Note Reading</title>
+<script>
+// ?landmarks opens the labelled version, which gets its own Home Screen name and icon.
+if(/landmark/.test(location.search)){
+ document.title='Landmark Notes';
+ document.querySelector('link[rel=manifest]').href='landmarks.webmanifest';
+ document.querySelector('link[rel=apple-touch-icon]').href='icon-l-180.png';
+ document.querySelector('meta[name=apple-mobile-web-app-title]').content='Landmarks';
+}
+</script>
+<style>
+:root{--bg:#fff;--fg:#111;--mut:#8a8a8e;--key:#f2f2f7;--keyb:#d1d1d6;--ok:#1f9d55;--bad:#e5383b;--lm:#1f6fd1;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#000;--fg:#f2f2f7;--mut:#8e8e93;--key:#1c1c1e;--keyb:#38383a;--lm:#5ea2ff}}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{display:flex;flex-direction:column;background:var(--bg);color:var(--fg);font:16px -apple-system,system-ui,sans-serif;-webkit-user-select:none;user-select:none;touch-action:manipulation;
+ padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button{font:inherit;color:inherit;touch-action:manipulation}
+header{display:flex;align-items:center;justify-content:space-between;padding:6px 8px 0 16px;color:var(--mut);font-variant-numeric:tabular-nums;font-size:15px}
+#gear{background:none;border:0;font-size:24px;line-height:1;padding:10px;color:var(--mut)}
+#staff{flex:1;min-height:0;width:100%;display:block}
+#staff .ln{stroke:var(--fg);stroke-width:1}
+#staff .cl{fill:none;stroke:var(--fg);stroke-linecap:round;stroke-linejoin:round}
+#staff .dot{fill:var(--fg)}
+#nh{fill:var(--fg)}#nh .hole{fill:var(--bg)}
+#staff.miss #nh{fill:var(--bad)}
+#staff.miss #nh .hole{fill:var(--bg)}
+#lbl{fill:var(--bad);font:600 15px -apple-system,system-ui,sans-serif}
+#staff .lml{stroke:var(--lm);stroke-width:1}
+#staff .lmh{fill:var(--lm)}
+#staff .lmt{fill:var(--lm);font:600 8px -apple-system,system-ui,sans-serif;stroke:var(--bg);stroke-width:2.4px;paint-order:stroke;stroke-linejoin:round}
+#keys{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;padding:10px 8px 12px}
+#keys button{height:min(80px,13vh);border-radius:12px;border:1px solid var(--keyb);background:var(--key);font-weight:600;font-size:21px;transition:background .25s,color .25s}
+#keys.sol button{font-size:17px}
+#keys button.ok{background:var(--ok);color:#fff;transition:none}
+#keys button.bad{background:var(--bad);color:#fff;transition:none}
+#keys button.hint{box-shadow:inset 0 0 0 3px var(--ok)}
+#set{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+#set[hidden]{display:none}
+.card{background:var(--bg);width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px}
+.row>span{color:var(--mut)}
+.seg{display:flex;background:var(--key);border-radius:10px;padding:2px}
+.seg button{border:0;background:none;padding:8px 12px;border-radius:8px;font-size:15px}
+.seg button.on{background:var(--fg);color:var(--bg)}
+.btns button{flex:1;border:1px solid var(--keyb);background:var(--key);border-radius:10px;padding:12px;font-size:16px}
+</style>
+</head>
+<body>
+<header><span id="score"></span><button id="gear" aria-label="Settings">⚙︎</button></header>
+<svg id="staff" xmlns="http://www.w3.org/2000/svg"></svg>
+<div id="keys"></div>
+<div id="set" hidden><div class="card">
+ <div class="row"><span>Version</span><div class="seg" id="ver"><button data-v="">Plain</button><button data-v="?landmarks">Landmarks</button></div></div>
+ <div class="row"><span>Clef</span><div class="seg" data-k="clef"><button data-v="t">Treble</button><button data-v="b">Bass</button><button data-v="tb">Both</button></div></div>
+ <div class="row"><span>Ledger lines</span><div class="seg" data-k="ledger"><button data-v="0">0</button><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button></div></div>
+ <div class="row"><span>Names</span><div class="seg" data-k="names"><button data-v="abc">C D E</button><button data-v="sol">Do Re Mi</button></div></div>
+ <div class="row"><span>Sound</span><div class="seg" data-k="sound"><button data-v="0">Off</button><button data-v="1">On</button></div></div>
+ <div class="row btns"><button id="reset">Reset stats</button><button id="done">Done</button></div>
+</div></div>
+<script>
+"use strict";
+const $=s=>document.querySelector(s), svg=$('#staff'), keysEl=$('#keys');
+const ABC='CDEFGAB'.split(''), SOL=['Do','Re','Mi','Fa','Sol','La','Si'];
+// Diatonic number (octave*7 + letter) of each staff's bottom line: treble E4, bass G2.
+const BOTTOM={t:30,b:18};
+const CLEF={
+ t:'<g transform="translate(9,TOP) scale(10)"><path class="cl" stroke-width=".2" d="M1.6 3.35C1.05 3.45 .95 2.8 1.4 2.6C2.05 2.35 2.5 3 2.3 3.55C2.1 4.15 1.25 4.35 .75 3.95C.2 3.5 .3 2.65 .85 2.05C1.35 1.5 2.05 .9 2.05 -.3C2.05 -1.25 1.65 -1.85 1.4 -1.6C1.15 -1.35 1.15 -.6 1.25 .2L1.7 4.9C1.75 5.5 1.3 5.75 .95 5.6"/><circle class="dot" cx="1.05" cy="5.4" r=".32"/></g>',
+ b:'<g transform="translate(11,TOP) scale(10)"><path class="cl" stroke-width=".24" d="M.6 1C.5 .3 1.2 -.05 1.75 .1C2.45 .3 2.6 1.1 2.35 1.75C2 2.6 1.2 3.25 .3 3.75"/><circle class="dot" cx=".72" cy="1" r=".38"/><circle class="dot" cx="3" cy=".5" r=".2"/><circle class="dot" cx="3" cy="1.5" r=".2"/></g>'
+};
+const W=180, NX=110;
+// Landmark notes, as steps above each staff's bottom line. Treble: middle C, G, C, top-line F, high C.
+// Bass: low C, bottom-line G, C, F, middle C. Only those inside the chosen ledger range are drawn.
+const LM=/landmark/.test(location.search), LANDMARKS={t:[-2,2,5,8,12],b:[-4,0,3,6,10]}, LX=62;
+// Settings are shared; stats are kept per version so the labelled one doesn't skew the plain one.
+const TK='nrT'+(LM?'L':''), BK='nrB'+(LM?'L':'');
+let S=Object.assign({clef:'tb',ledger:'1',names:'abc',sound:'0'},load('nrS'));
+let ST=load(TK), best=+(localStorage[BK]||0);
+let ses={ok:0,n:0,streak:0,time:0}, geo, cur=null, t0=0, missed=false, lastKey='';
+
+function load(k){try{return JSON.parse(localStorage[k]||'{}')}catch(e){return{}}}
+function save(){try{localStorage.nrS=JSON.stringify(S);localStorage[TK]=JSON.stringify(ST);localStorage[BK]=best}catch(e){}}
+
+// Lay out the staff (or grand staff) for the current settings.
+function build(){
+ const L=+S.ledger, pad=Math.max(10+10*L,20)+4, gap=30+20*L, staves=[];
+ let y=pad;
+ for(const c of S.clef){staves.push({c,top:y});y+=40+gap}
+ const H=y-gap+pad;
+ let h='';
+ for(const st of staves){
+  for(let i=0;i<5;i++)h+=`<line class="ln" x1="4" x2="${W-4}" y1="${st.top+i*10}" y2="${st.top+i*10}"/>`;
+  h+=CLEF[st.c].replace('TOP',st.top);
+ }
+ const t=staves[0].top, b=staves[staves.length-1].top+40;
+ h+=`<line class="ln" x1="4.5" x2="4.5" y1="${t}" y2="${b}" stroke-width="${staves.length>1?2:1}"/><line class="ln" x1="${W-4.5}" x2="${W-4.5}" y1="${t}" y2="${b}"/>`;
+ h+='<g id="lm"></g><g id="nt"></g>';
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ svg.innerHTML=h;
+ geo={staves,lo:-(2*L+1),hi:9+2*L};
+ drawLandmarks();
+}
+
+function drawLandmarks(){
+ if(!LM)return;
+ const n=S.names==='sol'?SOL:ABC, line=y=>`<line class="lml" x1="${LX-7}" x2="${LX+7}" y1="${y}" y2="${y}"/>`;
+ let h='';
+ for(const st of geo.staves)for(const s of LANDMARKS[st.c]){
+  if(s<geo.lo||s>geo.hi)continue;
+  const y=st.top+40-5*s;
+  for(let l=-2;l>=s;l-=2)h+=line(st.top+40-5*l);
+  for(let l=10;l<=s;l+=2)h+=line(st.top+40-5*l);
+  h+=`<ellipse class="lmh" cx="${LX}" cy="${y}" rx="4.4" ry="3.1"/><text class="lmt" x="${LX+9}" y="${y+3}">${n[(BOTTOM[st.c]+s)%7]}</text>`;
+ }
+ $('#lm').innerHTML=h;
+}
+
+function labels(){
+ const n=S.names==='sol'?SOL:ABC;
+ keysEl.className=S.names==='sol'?'sol':'';
+ keysEl.innerHTML=n.map((s,i)=>`<button data-i="${i}">${s}</button>`).join('');
+}
+
+// Notes you miss or answer slowly come up more often; unseen notes get a boost.
+function weight(k){const s=ST[k];return s?0.5+4*s[0]+0.6*Math.min(s[1],4):2.5}
+function pick(){
+ const pool=[];let sum=0;
+ for(const st of geo.staves)for(let s=geo.lo;s<=geo.hi;s++){
+  const k=st.c+s;if(k===lastKey)continue;
+  const w=weight(k);sum+=w;pool.push({st,s,k,w});
+ }
+ let r=Math.random()*sum;
+ for(const p of pool)if((r-=p.w)<=0)return p;
+ return pool[pool.length-1];
+}
+
+function next(){
+ const p=pick();lastKey=p.k;
+ cur={k:p.k,d:BOTTOM[p.st.c]+p.s};
+ const y=p.st.top+40-5*p.s;
+ let h='';
+ for(let s=-2;s>=p.s;s-=2)h+=ledger(p.st.top+40-5*s);
+ for(let s=10;s<=p.s;s+=2)h+=ledger(p.st.top+40-5*s);
+ h+=`<g id="nh" transform="translate(${NX},${y})"><ellipse rx="7.3" ry="5"/><ellipse class="hole" rx="4.1" ry="2.6" transform="rotate(-38)"/></g><text id="lbl" x="${NX+14}" y="${y+5}"></text>`;
+ $('#nt').innerHTML=h;
+ svg.classList.remove('miss');
+ for(const b of keysEl.children)b.classList.remove('hint');
+ missed=false;t0=performance.now();
+}
+function ledger(y){return `<line class="ln" x1="${NX-12}" x2="${NX+12}" y1="${y}" y2="${y}"/>`}
+
+function rec(k,err,dt){
+ const s=ST[k]||(ST[k]=[err,dt==null?2:dt]);
+ s[0]=+(0.7*s[0]+0.3*err).toFixed(3);
+ if(dt!=null)s[1]=+(0.7*s[1]+0.3*dt).toFixed(2);
+}
+
+function answer(i){
+ if(!cur)return;
+ const right=cur.d%7, btn=keysEl.children[i];
+ if(i===right){
+  if(!missed){
+   const dt=Math.min((performance.now()-t0)/1000,6);
+   rec(cur.k,0,dt);ses.ok++;ses.streak++;ses.time+=dt;
+   if(ses.streak>best)best=ses.streak;
+  }
+  ses.n++;flash(btn,'ok');beep(cur.d);save();score();next();
+ }else{
+  flash(btn,'bad');
+  if(!missed){
+   missed=true;ses.streak=0;rec(cur.k,1,null);save();score();
+   svg.classList.add('miss');
+   $('#lbl').textContent=keysEl.children[right].textContent;
+   keysEl.children[right].classList.add('hint');
+  }
+ }
+}
+function flash(b,c){b.classList.add(c);setTimeout(()=>b.classList.remove(c),180)}
+function score(){
+ const p=[];
+ if(ses.n)p.push(`${ses.ok}/${ses.n}`);
+ if(ses.streak)p.push(`streak ${ses.streak}`);
+ if(best)p.push(`best ${best}`);
+ if(ses.ok)p.push(`${(ses.time/ses.ok).toFixed(1)}s`);
+ $('#score').textContent=p.join(' · ');
+}
+
+let ac;
+function beep(d){
+ if(S.sound!=='1')return;
+ try{
+  ac=ac||new(window.AudioContext||window.webkitAudioContext)();
+  if(ac.state!=='running')ac.resume();
+  const m=12*(Math.floor(d/7)+1)+[0,2,4,5,7,9,11][d%7], t=ac.currentTime, o=ac.createOscillator(), g=ac.createGain();
+  o.type='triangle';o.frequency.value=440*2**((m-69)/12);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.35,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+1.1);
+  o.connect(g).connect(ac.destination);o.start(t);o.stop(t+1.15);
+ }catch(e){}
+}
+
+// iOS only lets audio start on a finished tap, so unlock it on pointerup.
+addEventListener('pointerup',()=>{if(S.sound==='1')try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume()}catch(e){}});
+keysEl.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(b){e.preventDefault();answer(+b.dataset.i)}});
+addEventListener('keydown',e=>{const i=ABC.indexOf(e.key.toUpperCase());if(i>=0&&$('#set').hidden)answer(i)});
+document.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)t0=performance.now()});
+
+// Settings sheet
+function marks(){for(const g of document.querySelectorAll('.seg[data-k]'))for(const b of g.children)b.classList.toggle('on',S[g.dataset.k]===b.dataset.v)}
+for(const b of $('#ver').children)b.classList.toggle('on',!!b.dataset.v===LM);
+$('#ver').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!!b.dataset.v!==LM)location.href='./'+b.dataset.v});
+$('#gear').onclick=()=>{marks();$('#set').hidden=false};
+$('#done').onclick=()=>{$('#set').hidden=true};
+$('#set').addEventListener('click',e=>{if(e.target.id==='set')$('#set').hidden=true});
+for(const g of document.querySelectorAll('.seg[data-k]'))g.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ const k=g.dataset.k;S[k]=b.dataset.v;save();marks();
+ if(k==='clef'||k==='ledger'){build();next()}
+ if(k==='names'){labels();drawLandmarks()}
+ if(k==='sound'&&S.sound==='1')beep(28);
+});
+$('#reset').onclick=()=>{if(confirm('Reset all stats?')){ST={};best=0;ses={ok:0,n:0,streak:0,time:0};save();score()}};
+
+build();labels();next();score();
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script>
+</body>
+</html>
