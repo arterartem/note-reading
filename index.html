@@ -12,15 +12,6 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>Note Reading</title>
-<script>
-// ?landmarks opens the labelled version, which gets its own Home Screen name and icon.
-if(/landmark/.test(location.search)){
- document.title='Landmark Notes';
- document.querySelector('link[rel=manifest]').href='landmarks.webmanifest';
- document.querySelector('link[rel=apple-touch-icon]').href='icon-l-180.png';
- document.querySelector('meta[name=apple-mobile-web-app-title]').content='Landmarks';
-}
-</script>
 <style>
 :root{--bg:#fff;--fg:#111;--mut:#8a8a8e;--key:#f2f2f7;--keyb:#d1d1d6;--ok:#1f9d55;--bad:#e5383b;--lm:#1f6fd1;color-scheme:light dark}
 @media(prefers-color-scheme:dark){:root{--bg:#000;--fg:#f2f2f7;--mut:#8e8e93;--key:#1c1c1e;--keyb:#38383a;--lm:#5ea2ff}}
@@ -30,7 +21,11 @@ body{display:flex;flex-direction:column;background:var(--bg);color:var(--fg);fon
  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 button{font:inherit;color:inherit;touch-action:manipulation}
 header{display:flex;align-items:center;justify-content:space-between;padding:6px 8px 0 16px;color:var(--mut);font-variant-numeric:tabular-nums;font-size:15px}
+#score{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header>span:last-child{display:flex;align-items:center;flex:none}
 #gear{background:none;border:0;font-size:24px;line-height:1;padding:10px;color:var(--mut)}
+#lmb{border:1px solid var(--keyb);background:none;color:var(--mut);border-radius:15px;padding:5px 11px;font-size:14px}
+#lmb.on{background:var(--lm);border-color:var(--lm);color:#fff}
 #staff{flex:1;min-height:0;width:100%;display:block}
 #staff .ln{stroke:var(--fg);stroke-width:1}
 #staff .cl{fill:none;stroke:var(--fg);stroke-linecap:round;stroke-linejoin:round}
@@ -60,11 +55,10 @@ header{display:flex;align-items:center;justify-content:space-between;padding:6px
 </style>
 </head>
 <body>
-<header><span id="score"></span><button id="gear" aria-label="Settings">⚙︎</button></header>
+<header><span id="score"></span><span><button id="lmb" aria-pressed="false">Landmarks</button><button id="gear" aria-label="Settings">⚙︎</button></span></header>
 <svg id="staff" xmlns="http://www.w3.org/2000/svg"></svg>
 <div id="keys"></div>
 <div id="set" hidden><div class="card">
- <div class="row"><span>Version</span><div class="seg" id="ver"><button data-v="">Plain</button><button data-v="?landmarks">Landmarks</button></div></div>
  <div class="row"><span>Clef</span><div class="seg" data-k="clef"><button data-v="t">Treble</button><button data-v="b">Bass</button><button data-v="tb">Both</button></div></div>
  <div class="row"><span>Ledger lines</span><div class="seg" data-k="ledger"><button data-v="0">0</button><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button></div></div>
  <div class="row"><span>Names</span><div class="seg" data-k="names"><button data-v="abc">C D E</button><button data-v="sol">Do Re Mi</button></div></div>
@@ -84,15 +78,13 @@ const CLEF={
 const W=180, NX=110;
 // Landmark notes, as steps above each staff's bottom line. Treble: middle C, G, C, top-line F, high C.
 // Bass: low C, bottom-line G, C, F, middle C. Only those inside the chosen ledger range are drawn.
-const LM=/landmark/.test(location.search), LANDMARKS={t:[-2,2,5,8,12],b:[-4,0,3,6,10]}, LX=62;
-// Settings are shared; stats are kept per version so the labelled one doesn't skew the plain one.
-const TK='nrT'+(LM?'L':''), BK='nrB'+(LM?'L':'');
-let S=Object.assign({clef:'tb',ledger:'1',names:'abc',sound:'0'},load('nrS'));
-let ST=load(TK), best=+(localStorage[BK]||0);
+const LANDMARKS={t:[-2,2,5,8,12],b:[-4,0,3,6,10]}, LX=62;
+let S=Object.assign({clef:'tb',ledger:'1',names:'abc',sound:'0',lm:'0'},load('nrS'));
+let ST=load('nrT'), best=+(localStorage.nrB||0);
 let ses={ok:0,n:0,streak:0,time:0}, geo, cur=null, t0=0, missed=false, lastKey='';
 
 function load(k){try{return JSON.parse(localStorage[k]||'{}')}catch(e){return{}}}
-function save(){try{localStorage.nrS=JSON.stringify(S);localStorage[TK]=JSON.stringify(ST);localStorage[BK]=best}catch(e){}}
+function save(){try{localStorage.nrS=JSON.stringify(S);localStorage.nrT=JSON.stringify(ST);localStorage.nrB=best}catch(e){}}
 
 // Lay out the staff (or grand staff) for the current settings.
 function build(){
@@ -115,7 +107,9 @@ function build(){
 }
 
 function drawLandmarks(){
- if(!LM)return;
+ const on=S.lm==='1', btn=$('#lmb');
+ btn.classList.toggle('on',on);btn.setAttribute('aria-pressed',on);
+ if(!on){$('#lm').innerHTML='';return}
  const n=S.names==='sol'?SOL:ABC, line=y=>`<line class="lml" x1="${LX-7}" x2="${LX+7}" y1="${y}" y2="${y}"/>`;
  let h='';
  for(const st of geo.staves)for(const s of LANDMARKS[st.c]){
@@ -220,8 +214,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)t0=perform
 
 // Settings sheet
 function marks(){for(const g of document.querySelectorAll('.seg[data-k]'))for(const b of g.children)b.classList.toggle('on',S[g.dataset.k]===b.dataset.v)}
-for(const b of $('#ver').children)b.classList.toggle('on',!!b.dataset.v===LM);
-$('#ver').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!!b.dataset.v!==LM)location.href='./'+b.dataset.v});
+$('#lmb').onclick=()=>{S.lm=S.lm==='1'?'0':'1';save();drawLandmarks()};
 $('#gear').onclick=()=>{marks();$('#set').hidden=false};
 $('#done').onclick=()=>{$('#set').hidden=true};
 $('#set').addEventListener('click',e=>{if(e.target.id==='set')$('#set').hidden=true});
