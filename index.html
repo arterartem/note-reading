@@ -13,38 +13,47 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>Note Reading</title>
 <style>
-:root{--bg:#fff;--fg:#111;--mut:#8a8a8e;--key:#f2f2f7;--keyb:#d1d1d6;--ok:#1f9d55;--bad:#e5383b;--lm:#1f6fd1;color-scheme:light dark}
-@media(prefers-color-scheme:dark){:root{--bg:#000;--fg:#f2f2f7;--mut:#8e8e93;--key:#1c1c1e;--keyb:#38383a;--lm:#5ea2ff}}
+:root{--bg:#fff;--fg:#111;--mut:#8a8a8e;--key:#f2f2f7;--keyb:#d1d1d6;--ok:#1f9d55;--bad:#e5383b;--lm:#1f6fd1;--wk:#fff;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#000;--fg:#f2f2f7;--mut:#8e8e93;--key:#1c1c1e;--keyb:#38383a;--lm:#5ea2ff;--wk:#e9e9ec}}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 body{display:flex;flex-direction:column;background:var(--bg);color:var(--fg);font:16px -apple-system,system-ui,sans-serif;-webkit-user-select:none;user-select:none;touch-action:manipulation;
  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 button{font:inherit;color:inherit;touch-action:manipulation}
-header{display:flex;align-items:center;justify-content:space-between;padding:6px 8px 0 16px;color:var(--mut);font-variant-numeric:tabular-nums;font-size:15px}
-#score{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-header>span:last-child{display:flex;align-items:center;flex:none}
-#gear{background:none;border:0;font-size:24px;line-height:1;padding:10px;color:var(--mut)}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 4px 0 12px}
+header>span{display:flex;align-items:center;flex:none}
+#mode{border:0;background:var(--key);border-radius:16px;padding:6px 12px;font-size:15px;font-weight:600;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #lmb{border:1px solid var(--keyb);background:none;color:var(--mut);border-radius:15px;padding:5px 11px;font-size:14px}
 #lmb.on{background:var(--lm);border-color:var(--lm);color:#fff}
+#gear{background:none;border:0;font-size:24px;line-height:1;padding:10px;color:var(--mut)}
+#score{padding:4px 16px 0;min-height:22px;color:var(--mut);font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #staff{flex:1;min-height:0;width:100%;display:block}
 #staff .ln{stroke:var(--fg);stroke-width:1}
 #staff .cl{fill:none;stroke:var(--fg);stroke-linecap:round;stroke-linejoin:round}
-#staff .dot{fill:var(--fg)}
-#nh{fill:var(--fg)}#nh .hole{fill:var(--bg)}
-#staff.miss #nh{fill:var(--bad)}
-#staff.miss #nh .hole{fill:var(--bg)}
+#staff .dot,#staff .nh{fill:var(--fg)}
+#staff .hole{fill:var(--bg)}
+#staff .done{opacity:.3}
+#staff.miss .nh.cur{fill:var(--bad)}
+#staff .here{fill:var(--lm);opacity:.16}
+#staff .dl{fill:var(--mut);font:600 9px -apple-system,system-ui,sans-serif}
 #lbl{fill:var(--bad);font:600 15px -apple-system,system-ui,sans-serif}
 #staff .lml{stroke:var(--lm);stroke-width:1}
 #staff .lmh{fill:var(--lm)}
 #staff .lmt{fill:var(--lm);font:600 8px -apple-system,system-ui,sans-serif;stroke:var(--bg);stroke-width:2.4px;paint-order:stroke;stroke-linejoin:round}
-#keys{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;padding:10px 8px 12px}
-#keys button{height:min(80px,13vh);border-radius:12px;border:1px solid var(--keyb);background:var(--key);font-weight:600;font-size:21px;transition:background .25s,color .25s}
-#keys.sol button{font-size:17px}
-#keys button.ok{background:var(--ok);color:#fff;transition:none}
-#keys button.bad{background:var(--bad);color:#fff;transition:none}
-#keys button.hint{box-shadow:inset 0 0 0 3px var(--ok)}
-#set{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
-#set[hidden]{display:none}
+#ans{padding:10px 8px 12px}
+.g7{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.g7 button{height:min(80px,13vh);border-radius:12px;border:1px solid var(--keyb);background:var(--key);font-weight:600;font-size:21px;transition:background .25s,color .25s}
+.g7.sm button{font-size:16px}
+#kb{position:relative;display:flex;height:min(170px,24vh)}
+#kb .wk{flex:1;border:1px solid var(--keyb);border-left-width:0;border-radius:0 0 6px 6px;background:var(--wk);color:#8a8a8e;font-size:11px;font-weight:600;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;padding-bottom:6px;transition:background .25s}
+#kb .wk:first-child{border-left-width:1px}
+#kb .bk{position:absolute;top:0;width:4.4%;height:58%;background:#1c1c1e;border-radius:0 0 4px 4px;pointer-events:none}
+#kb i{width:7px;height:7px;border-radius:50%;background:var(--lm)}
+#ans .ok{background:var(--ok);color:#fff;transition:none}
+#ans .bad{background:var(--bad);color:#fff;transition:none}
+#ans .hint{box-shadow:inset 0 0 0 3px var(--ok)}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+.sheet[hidden]{display:none}
 .card{background:var(--bg);width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
 .row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px}
 .row>span{color:var(--mut)}
@@ -52,43 +61,64 @@ header>span:last-child{display:flex;align-items:center;flex:none}
 .seg button{border:0;background:none;padding:8px 12px;border-radius:8px;font-size:15px}
 .seg button.on{background:var(--fg);color:var(--bg)}
 .btns button{flex:1;border:1px solid var(--keyb);background:var(--key);border-radius:10px;padding:12px;font-size:16px}
+.list{padding-top:6px}
+.list button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--keyb);background:none;padding:15px 6px;font-size:18px}
+.list button:last-child{border-bottom:0}
+.list button.on{color:var(--lm);font-weight:600}
 </style>
 </head>
 <body>
-<header><span id="score"></span><span><button id="lmb" aria-pressed="false">Landmarks</button><button id="gear" aria-label="Settings">⚙︎</button></span></header>
+<header><button id="mode"></button><span><button id="lmb" aria-pressed="false">Landmarks</button><button id="gear" aria-label="Settings">⚙︎</button></span></header>
+<div id="score"></div>
 <svg id="staff" xmlns="http://www.w3.org/2000/svg"></svg>
-<div id="keys"></div>
-<div id="set" hidden><div class="card">
+<div id="ans"></div>
+<div id="ms" class="sheet" hidden><div class="card list"></div></div>
+<div id="set" class="sheet" hidden><div class="card">
  <div class="row"><span>Clef</span><div class="seg" data-k="clef"><button data-v="t">Treble</button><button data-v="b">Bass</button><button data-v="tb">Both</button></div></div>
  <div class="row"><span>Ledger lines</span><div class="seg" data-k="ledger"><button data-v="0">0</button><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button></div></div>
  <div class="row"><span>Names</span><div class="seg" data-k="names"><button data-v="abc">C D E</button><button data-v="sol">Do Re Mi</button></div></div>
+ <div class="row"><span>Chord inversions</span><div class="seg" data-k="inv"><button data-v="0">Off</button><button data-v="1">On</button></div></div>
  <div class="row"><span>Sound</span><div class="seg" data-k="sound"><button data-v="0">Off</button><button data-v="1">On</button></div></div>
  <div class="row btns"><button id="reset">Reset stats</button><button id="done">Done</button></div>
 </div></div>
 <script>
 "use strict";
-const $=s=>document.querySelector(s), svg=$('#staff'), keysEl=$('#keys');
+const $=s=>document.querySelector(s), svg=$('#staff'), ansEl=$('#ans');
 const ABC='CDEFGAB'.split(''), SOL=['Do','Re','Mi','Fa','Sol','La','Si'];
-// Diatonic number (octave*7 + letter) of each staff's bottom line: treble E4, bass G2.
+// Notes are diatonic numbers: octave*7 + letter (C=0 … B=6). Middle C is 28.
+// Each staff's bottom line: treble E4 (30), bass G2 (18). A note's "step" counts lines and spaces up from there.
 const BOTTOM={t:30,b:18};
 const CLEF={
  t:'<g transform="translate(9,TOP) scale(10)"><path class="cl" stroke-width=".2" d="M1.6 3.35C1.05 3.45 .95 2.8 1.4 2.6C2.05 2.35 2.5 3 2.3 3.55C2.1 4.15 1.25 4.35 .75 3.95C.2 3.5 .3 2.65 .85 2.05C1.35 1.5 2.05 .9 2.05 -.3C2.05 -1.25 1.65 -1.85 1.4 -1.6C1.15 -1.35 1.15 -.6 1.25 .2L1.7 4.9C1.75 5.5 1.3 5.75 .95 5.6"/><circle class="dot" cx="1.05" cy="5.4" r=".32"/></g>',
  b:'<g transform="translate(11,TOP) scale(10)"><path class="cl" stroke-width=".24" d="M.6 1C.5 .3 1.2 -.05 1.75 .1C2.45 .3 2.6 1.1 2.35 1.75C2 2.6 1.2 3.25 .3 3.75"/><circle class="dot" cx=".72" cy="1" r=".38"/><circle class="dot" cx="3" cy=".5" r=".2"/><circle class="dot" cx="3" cy="1.5" r=".2"/></g>'
 };
-const W=180, NX=110;
+const NX=110, LX=62, ROW=6;
 // Landmark notes, as steps above each staff's bottom line. Treble: middle C, G, C, top-line F, high C.
 // Bass: low C, bottom-line G, C, F, middle C. Only those inside the chosen ledger range are drawn.
-const LANDMARKS={t:[-2,2,5,8,12],b:[-4,0,3,6,10]}, LX=62;
-let S=Object.assign({clef:'tb',ledger:'1',names:'abc',sound:'0',lm:'0'},load('nrS'));
-let ST=load('nrT'), best=+(localStorage.nrB||0);
-let ses={ok:0,n:0,streak:0,time:0}, geo, cur=null, t0=0, missed=false, lastKey='';
+const LANDMARKS={t:[-2,2,5,8,12],b:[-4,0,3,6,10]};
+const MODES={name:'Name the note',key:'Find the key',int:'Steps and skips',row:'Read ahead',chord:'Chord shapes'};
+const INT=['2nd','3rd','4th','5th','6th','7th','8ve'];
+const QUAL=['','m','m','','','m','°'];      // the triads built on the white keys C … B
+const SHAPES=[[0,2,4],[0,2,5],[0,3,5]];     // root position, 1st and 2nd inversion, in staff steps
+
+let S=Object.assign({clef:'tb',ledger:'1',names:'abc',sound:'0',lm:'0',mode:'name',inv:'0'},load('nrS'));
+if(!MODES[S.mode])S.mode='name';
+// ST: per-item [error rate, seconds], keyed by note ("t5"), interval ("i3") or chord root ("c0").
+let ST=load('nrT'), BEST=load('nrBest');
+if(BEST.name==null&&localStorage.nrB)BEST.name=+localStorage.nrB;  // best streak from before modes existed
+let ses={}, geo, q=null, t0=0, missed=false, lastKey='';
 
 function load(k){try{return JSON.parse(localStorage[k]||'{}')}catch(e){return{}}}
-function save(){try{localStorage.nrS=JSON.stringify(S);localStorage.nrT=JSON.stringify(ST);localStorage.nrB=best}catch(e){}}
+function save(){try{localStorage.nrS=JSON.stringify(S);localStorage.nrT=JSON.stringify(ST);localStorage.nrBest=JSON.stringify(BEST)}catch(e){}}
+const nm=()=>S.names==='sol'?SOL:ABC;
+const sess=()=>ses[S.mode]||(ses[S.mode]={ok:0,n:0,streak:0,time:0,npm:0});
+const Y=(st,s)=>st.top+40-5*s;
+const dOf=p=>BOTTOM[p.st.c]+p.s;
+const rnd=n=>Math.floor(Math.random()*n);
 
-// Lay out the staff (or grand staff) for the current settings.
+// Lay out the staff (or grand staff) for the current settings. Read ahead gets a wider staff.
 function build(){
- const L=+S.ledger, pad=Math.max(10+10*L,20)+4, gap=30+20*L, staves=[];
+ const L=+S.ledger, pad=Math.max(10+10*L,20)+4, gap=30+20*L, W=S.mode==='row'?240:180, staves=[];
  let y=pad;
  for(const c of S.clef){staves.push({c,top:y});y+=40+gap}
  const H=y-gap+pad;
@@ -110,51 +140,115 @@ function drawLandmarks(){
  const on=S.lm==='1', btn=$('#lmb');
  btn.classList.toggle('on',on);btn.setAttribute('aria-pressed',on);
  if(!on){$('#lm').innerHTML='';return}
- const n=S.names==='sol'?SOL:ABC, line=y=>`<line class="lml" x1="${LX-7}" x2="${LX+7}" y1="${y}" y2="${y}"/>`;
+ const n=nm(), line=y=>`<line class="lml" x1="${LX-7}" x2="${LX+7}" y1="${y}" y2="${y}"/>`;
  let h='';
  for(const st of geo.staves)for(const s of LANDMARKS[st.c]){
   if(s<geo.lo||s>geo.hi)continue;
-  const y=st.top+40-5*s;
-  for(let l=-2;l>=s;l-=2)h+=line(st.top+40-5*l);
-  for(let l=10;l<=s;l+=2)h+=line(st.top+40-5*l);
+  const y=Y(st,s);
+  for(let l=-2;l>=s;l-=2)h+=line(Y(st,l));
+  for(let l=10;l<=s;l+=2)h+=line(Y(st,l));
   h+=`<ellipse class="lmh" cx="${LX}" cy="${y}" rx="4.4" ry="3.1"/><text class="lmt" x="${LX+9}" y="${y+3}">${n[(BOTTOM[st.c]+s)%7]}</text>`;
  }
  $('#lm').innerHTML=h;
 }
 
-function labels(){
- const n=S.names==='sol'?SOL:ABC;
- keysEl.className=S.names==='sol'?'sol':'';
- keysEl.innerHTML=n.map((s,i)=>`<button data-i="${i}">${s}</button>`).join('');
-}
-
-// Notes you miss or answer slowly come up more often; unseen notes get a boost.
+// Items you miss or answer slowly come up more often; unseen ones get a boost.
 function weight(k){const s=ST[k];return s?0.5+4*s[0]+0.6*Math.min(s[1],4):2.5}
-function pick(){
- const pool=[];let sum=0;
- for(const st of geo.staves)for(let s=geo.lo;s<=geo.hi;s++){
-  const k=st.c+s;if(k===lastKey)continue;
-  const w=weight(k);sum+=w;pool.push({st,s,k,w});
- }
+function wpick(items){
+ let sum=0;for(const it of items)sum+=it.w=weight(it.k);
  let r=Math.random()*sum;
- for(const p of pool)if((r-=p.w)<=0)return p;
- return pool[pool.length-1];
+ for(const it of items)if((r-=it.w)<=0)return it;
+ return items[items.length-1];
+}
+function pickNote(){
+ const pool=[];
+ for(const st of geo.staves)for(let s=geo.lo;s<=geo.hi;s++){const k=st.c+s;if(k!==lastKey)pool.push({st,s,k})}
+ return wpick(pool);
 }
 
-function next(){
- const p=pick();lastKey=p.k;
- cur={k:p.k,d:BOTTOM[p.st.c]+p.s};
- const y=p.st.top+40-5*p.s;
- let h='';
- for(let s=-2;s>=p.s;s-=2)h+=ledger(p.st.top+40-5*s);
- for(let s=10;s<=p.s;s+=2)h+=ledger(p.st.top+40-5*s);
- h+=`<g id="nh" transform="translate(${NX},${y})"><ellipse rx="7.3" ry="5"/><ellipse class="hole" rx="4.1" ry="2.6" transform="rotate(-38)"/></g><text id="lbl" x="${NX+14}" y="${y+5}"></text>`;
- $('#nt').innerHTML=h;
- svg.classList.remove('miss');
- for(const b of keysEl.children)b.classList.remove('hint');
- missed=false;t0=performance.now();
+// One question per mode. ans is what the right button's data-v holds.
+const GEN={
+ name(){const p=pickNote();return{k:p.k,ans:(BOTTOM[p.st.c]+p.s)%7,notes:[{st:p.st,s:p.s,x:NX}]}},
+ // Two octaves of keyboard starting on a C, with the note in the lower or upper octave.
+ key(){const p=pickNote(),d=BOTTOM[p.st.c]+p.s;return{k:p.k,ans:d,oct:Math.floor(d/7)-rnd(2),notes:[{st:p.st,s:p.s,x:NX}]}},
+ int(){
+  const it=wpick(INT.map((_,i)=>({k:'i'+(i+2),n:i+1})));   // n = steps apart (a 3rd is 2 steps)
+  for(let tries=0;tries<99;tries++){
+   const st=geo.staves[rnd(geo.staves.length)], a=geo.lo+rnd(geo.hi-geo.lo+1);
+   let b=a+(Math.random()<.5?it.n:-it.n);
+   if(b<geo.lo||b>geo.hi)b=2*a-b;
+   const id=st.c+a+'>'+b;
+   if(b<geo.lo||b>geo.hi||id===lastKey)continue;
+   return{k:it.k,id,ans:it.n-1,notes:[{st,s:a,x:96},{st,s:b,x:138}]};
+  }
+ },
+ // A row of notes that moves mostly by steps and small skips, like real music.
+ row(){
+  const st=geo.staves[rnd(geo.staves.length)], notes=[];
+  let s=geo.lo+2+rnd(geo.hi-geo.lo-3);
+  for(let i=0;i<ROW;i++){
+   if(i){let d=[1,1,1,2,2,2,3,4][rnd(8)]*(Math.random()<.5?1:-1);if(s+d<geo.lo||s+d>geo.hi)d=-d;s+=d}
+   notes.push({st,s,x:96+25*i});
+  }
+  return{row:true,i:0,clean:true,start:performance.now(),notes};
+ },
+ chord(){
+  const shapes=S.inv==='1'?SHAPES:[SHAPES[0]];
+  for(let tries=0;tries<99;tries++){
+   const r=wpick(ABC.map((_,i)=>({k:'c'+i,i})).filter(x=>x.k!==lastKey)).i, v=rnd(shapes.length), sh=shapes[v];
+   const low=(r+[0,2,4][v])%7, opts=[];   // bottom note: root, 3rd or 5th
+   for(const st of geo.staves)for(let b=geo.lo;b+sh[2]<=geo.hi;b++)if((BOTTOM[st.c]+b)%7===low)opts.push({st,b});
+   if(!opts.length)continue;
+   const o=opts[rnd(opts.length)];
+   return{k:'c'+r,ans:r,notes:sh.map(x=>({st:o.st,s:o.b+x,x:NX}))};
+  }
+ }
+};
+
+function answers(){
+ const n=nm(), m=S.mode;
+ if(m==='key'){if(q)ansEl.innerHTML=keyboard(q.oct);return}
+ const labels=m==='int'?INT:m==='chord'?n.map((x,i)=>x+QUAL[i]):n;
+ ansEl.innerHTML=`<div class="g7${m==='int'||m==='chord'||S.names==='sol'?' sm':''}">`+labels.map((x,i)=>`<button data-v="${i}">${x}</button>`).join('')+'</div>';
 }
-function ledger(y){return `<line class="ln" x1="${NX-12}" x2="${NX+12}" y1="${y}" y2="${y}"/>`}
+function keyboard(o){
+ const n=nm();let w='',b='';
+ for(let i=0;i<14;i++){
+  const d=7*o+i, L=i%7;
+  w+=`<button class="wk" data-v="${d}">${d===28?'<i></i>':''}${L?'':n[0]+(o+(i>6?1:0))}</button>`;
+  if(L!==2&&L!==6)b+=`<span class="bk" style="left:${((i+1)*100/14-2.2).toFixed(2)}%"></span>`;
+ }
+ return `<div id="kb">${w}${b}</div>`;
+}
+
+function draw(){
+ const row=q.row;let h='';
+ if(row){
+  const p=q.notes[q.i], y=Y(p.st,p.s), top=Math.min(y-9,p.st.top-6), bot=Math.max(y+9,p.st.top+46);
+  h+=`<rect class="here" x="${p.x-11}" y="${top}" width="22" height="${bot-top}" rx="5"/>`;
+ }
+ q.notes.forEach((p,i)=>{
+  const y=Y(p.st,p.s), cls=row?(i<q.i?'done':i===q.i?'cur':''):'cur';
+  h+=`<g class="${cls==='done'?'done':''}">`;
+  for(let s=-2;s>=p.s;s-=2)h+=ledger(p.x,Y(p.st,s));
+  for(let s=10;s<=p.s;s+=2)h+=ledger(p.x,Y(p.st,s));
+  h+=`<g class="nh ${cls}" transform="translate(${p.x},${y})"><ellipse rx="7.3" ry="5"/><ellipse class="hole" rx="4.1" ry="2.6" transform="rotate(-38)"/></g></g>`;
+  if(row&&i<q.i)h+=`<text class="dl" x="${p.x}" y="${Math.max(p.st.top+53,y+15)}" text-anchor="middle">${nm()[dOf(p)%7]}</text>`;
+ });
+ $('#nt').innerHTML=h+'<text id="lbl"></text>';
+}
+const ledger=(x,y)=>`<line class="ln" x1="${x-12}" x2="${x+12}" y1="${y}" y2="${y}"/>`;
+
+function setRowNote(){const p=q.notes[q.i];q.ans=dOf(p)%7;q.k=p.st.c+p.s}
+function next(){
+ q=GEN[S.mode]();
+ lastKey=q.id||q.k||'';
+ if(q.row)setRowNote();
+ missed=false;svg.classList.remove('miss');
+ if(S.mode==='key')answers();else clearHints();
+ draw();t0=performance.now();
+}
+function clearHints(){for(const b of ansEl.querySelectorAll('.hint'))b.classList.remove('hint')}
 
 function rec(k,err,dt){
  const s=ST[k]||(ST[k]=[err,dt==null?2:dt]);
@@ -162,59 +256,96 @@ function rec(k,err,dt){
  if(dt!=null)s[1]=+(0.7*s[1]+0.3*dt).toFixed(2);
 }
 
-function answer(i){
- if(!cur)return;
- const right=cur.d%7, btn=keysEl.children[i];
- if(i===right){
-  if(!missed){
-   const dt=Math.min((performance.now()-t0)/1000,6);
-   rec(cur.k,0,dt);ses.ok++;ses.streak++;ses.time+=dt;
-   if(ses.streak>best)best=ses.streak;
-  }
-  ses.n++;flash(btn,'ok');beep(cur.d);save();score();next();
- }else{
-  flash(btn,'bad');
-  if(!missed){
-   missed=true;ses.streak=0;rec(cur.k,1,null);save();score();
-   svg.classList.add('miss');
-   $('#lbl').textContent=keysEl.children[right].textContent;
-   keysEl.children[right].classList.add('hint');
-  }
+function answer(v){
+ if(!q)return;
+ const s=sess(), m=S.mode, btn=ansEl.querySelector(`[data-v="${v}"]`);
+ if(v!==q.ans){
+  if(btn)flash(btn,'bad');
+  if(!missed){missed=true;s.streak=0;if(q.row)q.clean=false;rec(q.k,1,null);save();score();showMiss()}
+  return;
  }
+ const dt=Math.min((performance.now()-t0)/1000,6);
+ if(!missed){
+  rec(q.k,0,q.row?null:dt);s.ok++;s.streak++;
+  if(!q.row){s.time+=dt;if(s.streak>(BEST[m]||0))BEST[m]=s.streak}
+ }
+ s.n++;if(btn)flash(btn,'ok');
+ sound();
+ if(q.row){
+  q.i++;missed=false;svg.classList.remove('miss');clearHints();
+  if(q.i<ROW){setRowNote();draw();save();score();return}
+  s.npm=ROW*60000/(performance.now()-q.start);
+  if(q.clean&&s.npm>(BEST.row||0))BEST.row=Math.round(s.npm);
+ }
+ save();score();
+ if(m==='key'){q=null;setTimeout(next,160)}else next();   // let the green key show before the keyboard changes
+}
+
+function showMiss(){
+ svg.classList.add('miss');
+ const n=nm(), m=S.mode, lbl=$('#lbl');
+ let text, p, x, y, anchor='start';
+ if(m==='int'){p=q.notes[1];text=INT[q.ans];x=p.x+12;y=Y(p.st,p.s)+5}
+ else if(m==='chord'){p=q.notes[1];text=n[q.ans]+QUAL[q.ans];x=NX+14;y=Y(p.st,p.s)+5}
+ else if(q.row){p=q.notes[q.i];text=n[q.ans];x=p.x;y=Math.min(Y(p.st,p.s)-12,p.st.top-8);anchor='middle'}
+ else{p=q.notes[0];text=n[q.ans%7]+(m==='key'?Math.floor(q.ans/7):'');x=NX+14;y=Y(p.st,p.s)+5}
+ lbl.setAttribute('x',x);lbl.setAttribute('y',y);lbl.setAttribute('text-anchor',anchor);lbl.textContent=text;
+ const h=ansEl.querySelector(`[data-v="${q.ans}"]`);if(h)h.classList.add('hint');
 }
 function flash(b,c){b.classList.add(c);setTimeout(()=>b.classList.remove(c),180)}
 function score(){
- const p=[];
- if(ses.n)p.push(`${ses.ok}/${ses.n}`);
- if(ses.streak)p.push(`streak ${ses.streak}`);
- if(best)p.push(`best ${best}`);
- if(ses.ok)p.push(`${(ses.time/ses.ok).toFixed(1)}s`);
+ const s=sess(), b=BEST[S.mode]||0, p=[];
+ if(s.n)p.push(`${s.ok}/${s.n}`);
+ if(S.mode==='row'){if(s.npm)p.push(`${Math.round(s.npm)} notes/min`);if(b)p.push(`best ${b}`)}
+ else{if(s.streak)p.push(`streak ${s.streak}`);if(b)p.push(`best ${b}`);if(s.ok)p.push(`${(s.time/s.ok).toFixed(1)}s`)}
  $('#score').textContent=p.join(' · ');
 }
 
 let ac;
-function beep(d){
- if(S.sound!=='1')return;
+function audio(){ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume();return ac}
+function play(ds,gap){
  try{
-  ac=ac||new(window.AudioContext||window.webkitAudioContext)();
-  if(ac.state!=='running')ac.resume();
-  const m=12*(Math.floor(d/7)+1)+[0,2,4,5,7,9,11][d%7], t=ac.currentTime, o=ac.createOscillator(), g=ac.createGain();
-  o.type='triangle';o.frequency.value=440*2**((m-69)/12);
-  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.35,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+1.1);
-  o.connect(g).connect(ac.destination);o.start(t);o.stop(t+1.15);
+  const a=audio(), t=a.currentTime, vol=ds.length>1&&!gap?.18:.3;
+  ds.forEach((d,i)=>{
+   const m=12*(Math.floor(d/7)+1)+[0,2,4,5,7,9,11][d%7], o=a.createOscillator(), g=a.createGain(), s=t+i*gap;
+   o.type='triangle';o.frequency.value=440*2**((m-69)/12);
+   g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(vol,s+.01);g.gain.exponentialRampToValueAtTime(.0001,s+1.1);
+   o.connect(g).connect(a.destination);o.start(s);o.stop(s+1.15);
+  });
  }catch(e){}
+}
+function sound(){
+ if(S.sound!=='1')return;
+ if(q.row)play([dOf(q.notes[q.i])],0);
+ else play(q.notes.map(dOf),S.mode==='int'?.35:0);
 }
 
 // iOS only lets audio start on a finished tap, so unlock it on pointerup.
-addEventListener('pointerup',()=>{if(S.sound==='1')try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume()}catch(e){}});
-keysEl.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(b){e.preventDefault();answer(+b.dataset.i)}});
-addEventListener('keydown',e=>{const i=ABC.indexOf(e.key.toUpperCase());if(i>=0&&$('#set').hidden)answer(i)});
+addEventListener('pointerup',()=>{if(S.sound==='1')try{audio()}catch(e){}});
+ansEl.addEventListener('pointerdown',e=>{const b=e.target.closest('button[data-v]');if(b){e.preventDefault();answer(+b.dataset.v)}});
+addEventListener('keydown',e=>{
+ if(!$('#set').hidden||!$('#ms').hidden||S.mode==='key')return;
+ if(S.mode==='int'){const n=+e.key;if(n>=2&&n<=8)answer(n-2);return}
+ const i=ABC.indexOf(e.key.toUpperCase());if(i>=0)answer(i);
+});
 document.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)t0=performance.now()});
 
-// Settings sheet
-function marks(){for(const g of document.querySelectorAll('.seg[data-k]'))for(const b of g.children)b.classList.toggle('on',S[g.dataset.k]===b.dataset.v)}
+// Mode picker
+function setMode(m){
+ S.mode=m;save();lastKey='';
+ $('#mode').textContent=MODES[m]+' ▾';
+ build();if(m!=='key')answers();next();score();
+}
+$('#mode').onclick=()=>{
+ $('#ms .card').innerHTML=Object.entries(MODES).map(([k,v])=>`<button data-m="${k}" class="${k===S.mode?'on':''}">${v}</button>`).join('');
+ $('#ms').hidden=false;
+};
+$('#ms').addEventListener('click',e=>{const b=e.target.closest('button');$('#ms').hidden=true;if(b&&b.dataset.m!==S.mode)setMode(b.dataset.m)});
+
+// Landmarks toggle and settings sheet
 $('#lmb').onclick=()=>{S.lm=S.lm==='1'?'0':'1';save();drawLandmarks()};
+function marks(){for(const g of document.querySelectorAll('.seg[data-k]'))for(const b of g.children)b.classList.toggle('on',S[g.dataset.k]===b.dataset.v)}
 $('#gear').onclick=()=>{marks();$('#set').hidden=false};
 $('#done').onclick=()=>{$('#set').hidden=true};
 $('#set').addEventListener('click',e=>{if(e.target.id==='set')$('#set').hidden=true});
@@ -222,12 +353,14 @@ for(const g of document.querySelectorAll('.seg[data-k]'))g.addEventListener('cli
  const b=e.target.closest('button');if(!b)return;
  const k=g.dataset.k;S[k]=b.dataset.v;save();marks();
  if(k==='clef'||k==='ledger'){build();next()}
- if(k==='names'){labels();drawLandmarks()}
- if(k==='sound'&&S.sound==='1')beep(28);
+ if(k==='names'){answers();drawLandmarks();if(q&&q.row)draw()}
+ if(k==='inv'&&S.mode==='chord')next();
+ if(k==='sound'&&S.sound==='1')play([28],0);
 });
-$('#reset').onclick=()=>{if(confirm('Reset all stats?')){ST={};best=0;ses={ok:0,n:0,streak:0,time:0};save();score()}};
+$('#reset').onclick=()=>{if(confirm('Reset all stats?')){ST={};BEST={};ses={};save();score()}};
 
-build();labels();next();score();
+$('#mode').textContent=MODES[S.mode]+' ▾';
+build();if(S.mode!=='key')answers();next();score();
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
 </body>
